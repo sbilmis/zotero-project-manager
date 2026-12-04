@@ -12,6 +12,7 @@ from typing import Any
 
 from .annotations import DEFAULT_ANNOTATION_LAYOUT, validate_annotation_layout
 from .filenames import DEFAULT_FILENAME_TEMPLATE, validate_filename_template
+from .utils import is_within
 
 MANIFEST_VERSION = 4
 CONTROL_DIRECTORY = ".zpm"
@@ -83,6 +84,21 @@ class Manifest:
             "annotation_layout": self.annotation_layout,
             "items": [asdict(item) for item in self.items],
         }
+
+
+def safe_manifest_destination(workspace: Path, relative_path: str) -> Path | None:
+    """Resolve an exported path, rejecting traversal and symbolic links."""
+
+    relative = Path(relative_path)
+    if relative.anchor or ".." in relative.parts:
+        return None
+    destination = workspace / relative
+    cursor = destination
+    while cursor != workspace:
+        if cursor.is_symlink():
+            return None
+        cursor = cursor.parent
+    return destination if is_within(destination, workspace) else None
 
 
 def load_manifest(path: Path) -> Manifest | None:

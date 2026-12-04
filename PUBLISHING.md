@@ -89,7 +89,7 @@ Before publishing:
 
 ## Plugin distribution
 
-The companion plugin is self-contained; its runtime does not require the Python CLI.
+Local exports and link commands run inside the plugin. Gemini export also requires the Python CLI with the notebook uploader.
 It has an independent version in `zotero-plugin/manifest.json`. Build it with
 `python scripts/build_zotero_plugin.py`, compute the XPI SHA-256, and update
 `zotero-plugin/updates.json` before tagging the release. The build intentionally fails

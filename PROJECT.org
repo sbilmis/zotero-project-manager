@@ -10,10 +10,12 @@ app-independent research workspaces. Preserve originals, annotations/notes,
 filename/layout choices, and repeatable incremental updates.
 
 Success means one standard workspace per selected collection, clear export
-summaries, working Settings, and no app-specific folders, launchers, or upload
-steps in the plugin. Users choose how to use exported files in other apps.
+summaries, and working Settings. Local export and Gemini upload have separate menu actions.
 
-* Context
+* Gemini Notebook (1.5.0)
+The optional export uses Google’s public preview API for personal accounts. The plugin and CLI create or reuse a notebook named after the workspace. See [[file:README.md][the setup guide]] and [[file:docs/releases/1.5.0.md][release notes]].
+
+* Historical context (1.1.0)
 - Main project folder: =/Users/sbilmis/developer/projects/zotero-project-manager=.
 - Stable release target: Zotero and source CLI =1.1.0=.
 - Installed plugin =1.1.0pre5= was confirmed locally. The user reports it works
@@ -104,7 +106,7 @@ exports. Write access, embeddings, or remote processing require a separate decis
   =export_profile = "notebooklm"=, review its output folder/layout and remove that
   setting only if standard export is intended. No automatic conversion is done.
 
-** Future integration reconsideration (parked)
+** Historical integration assessment (September 2026)
 The prior automation/API research is historical, not a commitment to restore the
 features. Revisit only with explicit approval and a demonstrable benefit beyond
 opening an app and manually selecting files.

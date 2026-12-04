@@ -25,6 +25,38 @@ function zpmTrimOutput(output) {
   return text.slice(0, ZPM_MAX_OUTPUT) + "\n…output truncated…";
 }
 
+// The uploader reports Ready only after Google confirms the source is ACTIVE.
+// A dismissed window or a UI error must never interrupt an upload.
+function zpmUpdateProgress(update) {
+  try {
+    return update();
+  } catch (error) {
+    Zotero.logError(error);
+  }
+}
+
+function zpmUploadProgress(progress, collectionName) {
+  let total = 0, ready = 0;
+  const row = new progress.ItemProgress("attachment", "Checking exported attachments…");
+  return (line) => {
+    const count = /^(\d+) eligible attachment\(s\)$/.exec(line);
+    if (count) {
+      total = Number(count[1]);
+      row.setText(total ? "Checking the destination notebook…" : "No eligible attachments");
+    } else if (line.startsWith("Ready ")) {
+      ready++;
+      row.setText(line);
+      if (total) row.setProgress(Math.floor(100 * ready / total));
+    } else if (line.startsWith("Uploading ") || line.startsWith("Already submitted ")) {
+      row.setText(line);
+      return;
+    } else {
+      return;
+    }
+    progress.changeHeadline(`${ready} of ${total} ready · ${collectionName}`);
+  };
+}
+
 const ZPMZoteroFileSystem = {
   join(...parts) {
     return PathUtils.join(...parts);
@@ -238,14 +270,16 @@ var ZPMPlugin = {
     return { roots, covered: collections.filter((collection) => coveredIDs.has(collection.id)) };
   },
 
-  async exportSelected(context, annotations) {
+  async exportSelected(context, annotations, sendToNotebook = false) {
     if (this.exportInProgress) {
       this.alert("Export in progress", "Wait for the current export to finish.");
       return;
     }
     this.exportInProgress = true;
+    let progress;
     try {
       const { roots, covered } = this.exportRoots(this.selectedExportCollections(context));
+      const target = sendToNotebook ? await this.notebookTarget() : null;
       const outputDir = await this.chooseOutputDirectory(false);
       if (!outputDir) {
         return;
@@ -258,14 +292,30 @@ var ZPMPlugin = {
         filenameTemplate: String(Zotero.Prefs.get(ZPM_PREF_FILENAME_TEMPLATE) || "author_year_title"),
       };
       const results = [], failures = [];
+      const uploads = [];
+      if (target && Zotero.ProgressWindow) {
+        progress = zpmUpdateProgress(() => {
+          const window = new Zotero.ProgressWindow({ closeOnClick: false });
+          window.changeHeadline("Export to Gemini Notebook");
+          window.show();
+          return window;
+        });
+      }
       // Serial exports share one destination and one concurrency guard. The
       // exporter can safely resolve same-name workspaces after each completes.
       for (const collection of roots) {
         try {
+          zpmUpdateProgress(() => progress?.changeHeadline(`Exporting ${collection.name}`));
           const snapshot = await this.buildSnapshot(collection, annotations);
-          results.push(await ZPMNativeExporter.exportSnapshot(
+          const stats = await ZPMNativeExporter.exportSnapshot(
             snapshot, ZPMZoteroFileSystem, collection.key, { ...options },
-          ));
+          );
+          results.push(stats);
+          if (target) {
+            zpmUpdateProgress(() => progress?.changeHeadline(`Uploading ${collection.name} to Gemini Notebook`));
+            const onLine = progress && zpmUpdateProgress(() => zpmUploadProgress(progress, collection.name));
+            uploads.push(await this.uploadNotebook(stats.workspace, target, onLine));
+          }
         } catch (error) {
           Zotero.logError(error);
           failures.push(`${collection.name} [${collection.key}]: ${error.message || String(error)}`);
@@ -282,23 +332,75 @@ var ZPMPlugin = {
           + (stats.retainedSettings.length
             ? `\nExisting workspace settings retained (${stats.retainedSettings.join(", ")}).` : ""));
       }
+      if (target) {
+        summary.push(...uploads);
+      }
       if (covered.length) {
         summary.push(`Included within a selected parent collection: ${covered.map((collection) => collection.name).join(", ")}.`);
       }
+      zpmUpdateProgress(() => progress?.close());
+      progress = null;
       const message = summary.join("\n\n");
       if (failures.length) {
         this.alert(results.length ? "Export finished with errors" : "zpm export failed", message);
       } else if (results.some((stats) => stats.missing > 0)) {
         this.alert("Export finished with missing files", message);
       } else {
-        this.notify("Export complete", message);
+        this.notify(target ? "Gemini Notebook export complete" : "Export complete", message);
       }
     } catch (error) {
       Zotero.logError(error);
       this.alert("zpm export failed", error.message || String(error));
     } finally {
+      zpmUpdateProgress(() => progress?.close());
       this.exportInProgress = false;
     }
+  },
+
+  async notebookTarget() {
+    const pref = (name) => String(Zotero.Prefs.get("extensions.zpm." + name) || "").trim();
+    const project = pref("notebookProject");
+    if (!project) {
+      throw new Error("Open ZPM Settings and enter your Google Cloud project ID.");
+    }
+    const { Subprocess } = ChromeUtils.importESModule("resource://gre/modules/Subprocess.sys.mjs");
+    let command = pref("notebookCli");
+    if (!command) {
+      try {
+        command = await Subprocess.pathSearch("zpm");
+      } catch (_error) {
+        throw new Error("Set the full path to a ZPM CLI with notebook-upload support in ZPM Settings.");
+      }
+    }
+    return { command, project };
+  },
+
+  async uploadNotebook(workspace, { command, project }, onLine) {
+    const { Subprocess } = ChromeUtils.importESModule("resource://gre/modules/Subprocess.sys.mjs");
+    const proc = await Subprocess.call({
+      command,
+      arguments: ["notebook-upload", "--project", project, "--", workspace],
+      environment: { PYTHONUNBUFFERED: "1", PYTHONIOENCODING: "utf-8" },
+      environmentAppend: true,
+      stderr: "stdout",
+    });
+    let output = "", pending = "";
+    while (true) {
+      const chunk = await proc.stdout.readString();
+      if (!chunk) break;
+      output = (output + chunk).slice(-ZPM_MAX_OUTPUT);
+      if (onLine) {
+        const lines = (pending + chunk).split("\n");
+        pending = lines.pop();
+        for (const line of lines) zpmUpdateProgress(() => onLine(line.trimEnd()));
+      }
+    }
+    if (pending) zpmUpdateProgress(() => onLine(pending.trimEnd()));
+    const { exitCode } = await proc.wait();
+    if (exitCode !== 0) {
+      throw new Error(`Local export saved at ${workspace}. Notebook upload stopped (exit ${exitCode}).\n${output.trim()}`);
+    }
+    return output.trim();
   },
 
   annotationLayout() {

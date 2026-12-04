@@ -10,6 +10,9 @@ zpm-menu-export-pdfs =
 zpm-menu-export-annotations =
     .label = Collection + Annotations
 
+zpm-menu-export-notebook =
+    .label = Export to Gemini Notebook
+
 zpm-menu-settings =
     .label = Settings…
 

@@ -60,13 +60,14 @@ test("unified collection menu retains export actions and Settings", async () => 
   assert.deepEqual(Array.from(root.menus, x => x.l10nID || x.menuType), ["zpm-copy-root", "zpm-export-root", "separator", "zpm-menu-settings"]);
   const menu = root.menus[1].menus;
   assert.deepEqual(Array.from(menu, (entry) => entry.l10nID || entry.menuType), [
-    "zpm-menu-export-pdfs", "zpm-menu-export-annotations",
+    "zpm-menu-export-pdfs", "zpm-menu-export-annotations", "zpm-menu-export-notebook",
   ]);
   const commands = [];
   h.plugin.exportSelected = (...args) => commands.push(args);
   menu[0].onCommand(null, h.selection);
   menu[1].onCommand(null, h.selection);
-  assert.deepEqual(commands, [[h.selection, false], [h.selection, true]]);
+  menu[2].onCommand(null, h.selection);
+  assert.deepEqual(commands, [[h.selection, false], [h.selection, true], [h.selection, false, true]]);
   for (const removed of ["sendExport", "setNotebookLink", "runDesktopScript"]) {
     assert.equal(removed in h.plugin, false);
   }
@@ -261,5 +262,86 @@ test("export failures release the guard and show the error", async () => {
   assert.equal(h.exports.length, 0);
   assert.equal(h.alerts[0][0], "zpm export failed");
   assert.match(h.alerts[0][1], /Fixture read failure/);
+  assert.equal(h.plugin.exportInProgress, false);
+});
+
+test("Notebook menu exports first and sends the actual workspace in a single argument", async () => {
+  const h = harness();
+  const calls = [];
+  const headlines = [], labels = [], percentages = [];
+  h.sandbox.Zotero.ProgressWindow = class {
+    ItemProgress = class {
+      constructor(_icon, text) { labels.push(text); }
+      setText(text) { labels.push(text); }
+      setProgress(percent) { percentages.push(percent); }
+    };
+    changeHeadline(text) { headlines.push(text); }
+    show() {}
+    close() {}
+  };
+  h.prefs.set("extensions.zpm.notebookProject", "test-project");
+  h.prefs.set("extensions.zpm.notebookResource", "notebooks/abc");
+  h.prefs.set("extensions.zpm.notebookCli", "/ZPM CLI/zpm");
+  h.sandbox.ChromeUtils = { importESModule() { return { Subprocess: {
+    async call(opts) {
+      assert.equal(h.exports.length, 1);
+      assert.equal(h.plugin.exportInProgress, true);
+      calls.push(opts);
+      const output = ["2 eligible atta", "chment(s)\r\nUploading paper.pdf\n",
+        "Re", "ady paper.pdf\nAlready submitted résumé.pdf\n", "Ready résumé.pdf", ""];
+      return {
+        stdout: { readString: async () => {
+          if (output[0] === "Re") {
+            assert.equal(labels.at(-1), "Uploading paper.pdf");
+            assert.match(headlines.at(-1), /0 of 2 ready/);
+          }
+          if (output[0] === "Ready résumé.pdf") {
+            assert.match(headlines.at(-1), /1 of 2 ready/);
+            assert.equal(labels.at(-1), "Already submitted résumé.pdf");
+          }
+          return output.shift();
+        } },
+        wait: async () => ({exitCode: 0}),
+      };
+    },
+  }}; }};
+  await h.plugin.exportSelected(h.selection, false, true);
+  assert.equal(calls[0].command, "/ZPM CLI/zpm");
+  assert.deepEqual(Array.from(calls[0].arguments), ["notebook-upload", "--project", "test-project",
+    "--", "/exports/Agentic_AI"]);
+  assert.equal(h.notices[0][0], "Gemini Notebook export complete");
+  assert.match(h.notices[0][1], /Ready paper.pdf/);
+  assert.equal(headlines.at(-1), "2 of 2 ready · Agentic_AI");
+  assert.deepEqual(percentages, [50, 100]);
+  assert.equal(h.plugin.exportInProgress, false);
+});
+
+test("Notebook export needs a destination and reports upload failure separately from local export", async () => {
+  const h = harness();
+  await h.plugin.exportSelected(h.selection, false, true);
+  assert.match(h.alerts[0][1], /ZPM Settings/);
+  assert.equal(h.exports.length, 0);
+  h.plugin.notebookTarget = async () => ({ notebook: "notebooks/demo" });
+  h.plugin.uploadNotebook = async () => { throw new Error("Google HTTP 403"); };
+  await h.plugin.exportSelected(h.selection, false, true);
+  assert.equal(h.exports.length, 1);
+  assert.match(h.alerts[1][1], /Google HTTP 403/);
+  assert.match(h.alerts[1][1], /\/exports\/Agentic_AI/);
+  assert.equal(h.notices.length, 0);
+  assert.equal(h.plugin.exportInProgress, false);
+});
+
+test("an unavailable progress window does not interrupt the notebook export", async () => {
+  const h = harness();
+  h.plugin.notebookTarget = async () => ({ project: "test", command: "zpm" });
+  h.sandbox.Zotero.ProgressWindow = class {
+    show() { throw new Error("Window closed"); }
+    changeHeadline() {}
+  };
+  let uploaded = false;
+  h.plugin.uploadNotebook = async () => { uploaded = true; return "Ready paper.pdf"; };
+  await h.plugin.exportSelected(h.selection, false, true);
+  assert.equal(uploaded, true);
+  assert.equal(h.notices[0][0], "Gemini Notebook export complete");
   assert.equal(h.plugin.exportInProgress, false);
 });

@@ -111,6 +111,17 @@
               "strict_max_version": "10.0.*"
             }
           }
+        },
+        {
+          "version": "1.5.0",
+          "update_link": "https://github.com/sbilmis/zotero-project-manager/releases/download/v1.5.0/zpm-zotero-1.5.0.xpi",
+          "update_hash": "sha256:7b6bcc548b90030c6273019abdaf099b72cb4ddeac68328a340d44fc3ba6ac24",
+          "applications": {
+            "zotero": {
+              "strict_min_version": "9.0",
+              "strict_max_version": "10.0.*"
+            }
+          }
         }
       ]
     }
