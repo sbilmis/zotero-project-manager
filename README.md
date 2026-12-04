@@ -10,6 +10,7 @@ batch operations, automation, verification, and safe pruning.
 **Start here:** [Plugin quick start](docs/PLUGIN-QUICKSTART.md)
 · [Markdown and Org links](docs/QUICKSTART.md)
 · [Download ZPM](https://github.com/sbilmis/zotero-project-manager/releases/latest)
+· [Release history](#release-history)
 
 ## Choose an interface
 
@@ -326,6 +327,16 @@ workspaces retain those settings to prevent surprising reorganizations.
 - Full verification and pruning require explicit CLI options.
 
 Keep independent backups of important research data.
+
+## Release history
+
+| Release | Date | What changed |
+| --- | --- | --- |
+| [1.5.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.5.0) | Dec 4, 2026 | Export a collection to a personal Gemini notebook from Zotero or the CLI. Repeat exports reuse the folder’s notebook and skip files already uploaded. |
+| [1.4.1](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.1) | Sep 29, 2026 | Fixed link copying from saved PDF annotations and made missing attachments easier to identify in export results. |
+| [1.4.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.0) | Sep 29, 2026 | Added multi-collection export in Zotero 10. Each selected root collection gets its own folder. |
+
+[All GitHub releases and downloads](https://github.com/sbilmis/zotero-project-manager/releases) · [Full changelog](CHANGELOG.md)
 
 ## Development
 
