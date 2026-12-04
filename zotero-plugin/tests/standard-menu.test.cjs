@@ -331,6 +331,36 @@ test("Notebook export needs a destination and reports upload failure separately 
   assert.equal(h.plugin.exportInProgress, false);
 });
 
+test("upload filenames wrap and refit the popup when their length changes", () => {
+  const h = harness();
+  const sizes = [];
+  const win = {
+    screen: { availWidth: 1440 }, opener: { outerWidth: 1024 },
+    sizeToContent() { sizes.push(label.text); },
+  };
+  const label = {
+    ownerDocument: { defaultView: win }, style: {},
+    removeAttribute(name) { assert.equal(name, "crop"); },
+  };
+  h.sandbox.Zotero.ProgressWindowSet = { tile(w) { assert.equal(w, win); } };
+  const onLine = h.sandbox.zpmUploadProgress({
+    changeHeadline() {},
+    ItemProgress: class {
+      _itemText = label;
+      setText(text) { label.text = text; }
+    },
+  }, "My_Readings");
+  const longName = "Uploading " + "Weinberg_".repeat(30) + ".pdf";
+  onLine(longName);
+  assert.equal(sizes.at(-1), longName);
+  assert.equal(label.style.width, "500px");
+  assert.equal(label.style.overflowWrap, "anywhere");
+  win.opener.outerWidth = 420;
+  onLine("Uploading short.pdf");
+  assert.equal(label.style.width, "324px");
+  assert.equal(sizes.at(-1), "Uploading short.pdf");
+});
+
 test("an unavailable progress window does not interrupt the notebook export", async () => {
   const h = harness();
   h.plugin.notebookTarget = async () => ({ project: "test", command: "zpm" });

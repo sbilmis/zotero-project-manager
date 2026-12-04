@@ -38,6 +38,19 @@ function zpmUpdateProgress(update) {
 function zpmUploadProgress(progress, collectionName) {
   let total = 0, ready = 0;
   const row = new progress.ItemProgress("attachment", "Checking exported attachments…");
+  function fitWindow() {
+    // Zotero's native row has a 250px label. setText() does not refit the popup.
+    const label = row._itemText;
+    const win = label?.ownerDocument.defaultView;
+    if (!win || win.closed) return;
+    const available = Math.min(win.screen.availWidth, win.opener?.outerWidth || Infinity);
+    label.style.width = Math.max(1, Math.min(500, available - 96)) + "px";
+    label.style.overflowWrap = "anywhere";
+    label.removeAttribute("crop");
+    win.sizeToContent();
+    Zotero.ProgressWindowSet.tile(win);
+  }
+  zpmUpdateProgress(fitWindow);
   return (line) => {
     const count = /^(\d+) eligible attachment\(s\)$/.exec(line);
     if (count) {
@@ -49,11 +62,13 @@ function zpmUploadProgress(progress, collectionName) {
       if (total) row.setProgress(Math.floor(100 * ready / total));
     } else if (line.startsWith("Uploading ") || line.startsWith("Already submitted ")) {
       row.setText(line);
-      return;
     } else {
       return;
     }
-    progress.changeHeadline(`${ready} of ${total} ready · ${collectionName}`);
+    if (count || line.startsWith("Ready ")) {
+      progress.changeHeadline(`${ready} of ${total} ready · ${collectionName}`);
+    }
+    fitWindow();
   };
 }
 

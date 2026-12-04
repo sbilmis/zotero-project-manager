@@ -2,6 +2,10 @@
 
 All notable changes are documented here. This project follows semantic versioning.
 
+## 1.5.1 — 2026-12-04 (Zotero plugin)
+
+- Fix clipped filenames in the Gemini upload popup. The filename area adapts to the available width and the popup resizes as each new filename wraps. [Release notes](docs/releases/1.5.1.md)
+
 ## 1.5.0 — 2026-12-04 (Zotero plugin and Python CLI)
 
 - Add **Export to Gemini Notebook** and `zpm notebook-upload` for personal Google accounts.
