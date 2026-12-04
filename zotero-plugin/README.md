@@ -61,7 +61,7 @@ and the Emacs picker retain their single-collection behavior.
 For a cloud upload, choose **Export to Gemini Notebook**. The progress window
 shows the current attachment and the number ready. Re-exporting reuses matching
 sources. Configure the Google project and ZPM CLI on each computer.
-[Gemini setup](../README.md#upload-an-exported-collection-to-gemini-notebook)
+[Gemini setup](../README.md#upload-an-exported-collection-to-gemini-notebook) · [Share a notebook with readers](../docs/PLUGIN-QUICKSTART.md#share-a-gemini-notebook)
 
 See [the Agentic_AI test guide](../docs/TESTING.md) for installation and checks.
 

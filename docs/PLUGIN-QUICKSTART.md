@@ -66,6 +66,24 @@ of attachments removed from Zotero.
 PDF are not sent back to Zotero and can be overwritten on re-export. Zotero's
 annotations are exported as Markdown, not embedded in the copied PDF.
 
+### Repeat a Gemini export
+
+Add a new PDF to the **Zotero collection** and choose **Export to Gemini Notebook** again.
+For example, if Gemini already has nine papers and you add a tenth, ZPM reuses the notebook
+with the same folder name, skips the nine matching files, and uploads the new PDF.
+A renamed or edited PDF can become an additional source. The ready count includes existing
+and new sources. Files placed manually in the exported folder stay local.
+
+### Share a Gemini notebook
+
+1. Open the exported notebook in Gemini and select **Share**.
+2. Choose **Anyone with a link** to share an unlisted reading list, or **Public** to make it eligible for discovery in Gemini search.
+3. Select **Copy link**, then **Save**. Send the regular notebook link to your readers.
+
+Readers sign in with a Google account to read the sources and ask questions. Sharing applies
+to the whole notebook, including papers you add through later exports. The same link keeps
+working as the reading list grows. [Google’s notebook sharing guide](https://support.google.com/gemininotebook/answer/16322204?hl=en)
+
 ## 4. Copy a link into your notes
 
 Right-click a paper, PDF attachment, or collection and choose

@@ -12,7 +12,7 @@ For a local export, all you need is the Zotero plugin.
 
 **Want your highlights too?** Choose **Collection + Annotations** in the same menu. ZPM includes your annotations and child notes as Markdown files.
 
-**Using Gemini Notebook?** Complete the one-time setup, then choose **ZPM → Export → Export to Gemini Notebook**. [Gemini setup](#upload-an-exported-collection-to-gemini-notebook)
+**Using Gemini Notebook?** Complete the one-time setup, then choose **ZPM → Export → Export to Gemini Notebook**. [Gemini setup](#upload-an-exported-collection-to-gemini-notebook) · [Share your notebook](docs/PLUGIN-QUICKSTART.md#share-a-gemini-notebook)
 
 [Plugin guide](docs/PLUGIN-QUICKSTART.md) · [Copy links into your notes](docs/QUICKSTART.md) · [Release history](#release-history)
 

@@ -12,8 +12,11 @@ filename/layout choices, and repeatable incremental updates.
 Success means one standard workspace per selected collection, clear export
 summaries, and working Settings. Local export and Gemini upload have separate menu actions.
 
-* Gemini Notebook (1.5.0)
-The optional export uses Google’s public preview API for personal accounts. The plugin and CLI create or reuse a notebook named after the workspace. See [[file:README.md][the setup guide]] and [[file:docs/releases/1.5.0.md][release notes]].
+* Gemini Notebook
+The released plugin is 1.5.1 and the Gemini uploader is in CLI 1.5.0. Re-exporting
+reuses the matching notebook and skips matching sources. Readers of a shared
+notebook can use the same link when more papers are added. See the
+[[file:docs/PLUGIN-QUICKSTART.md][plugin and sharing guide]] and [[file:docs/releases/1.5.1.md][popup release notes]].
 
 * Historical context (1.1.0)
 - Main project folder: =/Users/sbilmis/developer/projects/zotero-project-manager=.
@@ -54,11 +57,16 @@ exports. Write access, embeddings, or remote processing require a separate decis
   and Settings, with no Gemini/DT4 options.
 - Detailed regression scenarios remain available in [[file:docs/TESTING.md][the test guide]].
 
-** TODO Confirm the stable update in the user's Zotero installation
-- [ ] Use Tools -> Plugins -> gear -> Check for Updates to upgrade pre5 to 1.1.0.
-- [ ] Confirm the stable version and the same simplified menu/settings behavior.
-- [ ] Refresh Add-on Market after its catalog catches up; do not reinstall an
-  older version if the market still lists 1.0.0.
+** TODO Verify the 1.5.1 update and upload popup in Zotero
+- [ ] Use Tools → Plugins → gear → Check for Updates on the two Macs and confirm
+  Zotero lists 1.5.1 as active. The published XPI and update-feed checksum were verified.
+- [ ] During a Gemini export, check that a long PDF filename wraps fully in
+  both wide and narrow Zotero windows, and the ready count stays visible.
+- [ ] Check that the Add-on Market lists 1.5.1 after its next catalog refresh.
+
+** TODO Check the Homebrew installation path for Gemini users
+- [ ] Verify the tap installs CLI 1.5.0 or later and that =zpm notebook-upload --help=
+  works from a clean installation. Update the formula if it still installs an older CLI.
 
 ** DONE Remove experimental app integrations
 - Removed Gemini/DT4 commands, remembered-link UI, AppleScript resources, delivery
@@ -90,8 +98,8 @@ exports. Write access, embeddings, or remote processing require a separate decis
 - Selecting Agentic_AI includes its descendants, not its My-AI parent or siblings.
 - Existing workspaces retain their recorded filename and annotation layout.
 - Re-export updates the same workspace. Ordinary exports do not prune old files.
-- Use another app manually if desired; zpm does not index, upload, synchronize
-  external app records, or create app-specific workspace copies.
+- Use the local folder in another app, or choose Export to Gemini Notebook to
+  upload eligible attachments. The owner controls sharing in Gemini.
 - Hidden =.zpm/= files are exporter bookkeeping; keep them out of manual imports.
 
 ** Upgrading from the experimental previews
@@ -145,8 +153,7 @@ unless a genuinely different export format is explicitly requested.
 - [[file:README.md][Project README and CLI usage]]
 - [[file:zotero-plugin/README.md][Zotero plugin guide]]
 - [[file:CHANGELOG.md][Changelog]]
-- [[file:dist/zpm-zotero-1.1.0.xpi][Stable Zotero installer]]
-- [[https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.1.0][Stable release page]]
+- [[https://github.com/sbilmis/zotero-project-manager/releases/latest][Latest release and Zotero installer]]
 - [[file:docs/TESTING.md][Agentic_AI installation and test guide]]
 - [[https://github.com/sbilmis/zotero-project-manager][Project repository]]
 - [[https://github.com/sbilmis/zotero-project-manager/tree/da65ea5ee1606f4026fa5418922b1cce17557135][Historical app-integration implementation before removal]]
