@@ -1,16 +1,108 @@
 # Zotero Project Manager (ZPM)
 
-ZPM exports Zotero collections into clean, ordinary research
-folders. Zotero remains the source of truth: the project reads Zotero data and copies
-attachments outward without modifying the library, database, or original files.
+Turn a Zotero collection into a folder of PDFs on your computer. ZPM copies your papers and keeps their subcollections together. You can also export your highlights and notes, or send the papers to a personal Gemini notebook.
 
-Use the Zotero 9/10 plugin for native note links and interactive exports, or the Python CLI for
-batch operations, automation, verification, and safe pruning.
+## Export your first collection
 
-**Start here:** [Plugin quick start](docs/PLUGIN-QUICKSTART.md)
-· [Markdown and Org links](docs/QUICKSTART.md)
-· [Download ZPM](https://github.com/sbilmis/zotero-project-manager/releases/latest)
-· [Release history](#release-history)
+For a local export, all you need is the Zotero plugin.
+
+1. **Install the plugin.** Download the `.xpi` file under **Assets** in the [latest release](https://github.com/sbilmis/zotero-project-manager/releases/latest). In Zotero 9 or 10.0.x, choose **Tools → Plugins → gear → Install Plugin From File…** and select the file.
+2. **Pick a collection.** In Zotero’s left sidebar, right-click a collection with downloaded PDFs and choose **ZPM → Export → Collection**.
+3. **Choose where to save it.** For example, export a collection named *Reading list* to your *Documents* folder. Open `Documents/Reading list/` to find your PDFs. Repeat the export when you add papers.
+
+**Want your highlights too?** Choose **Collection + Annotations** in the same menu. ZPM includes your annotations and child notes as Markdown files.
+
+**Using Gemini Notebook?** Complete the one-time setup, then choose **ZPM → Export → Export to Gemini Notebook**. [Gemini setup](#upload-an-exported-collection-to-gemini-notebook)
+
+[Plugin guide](docs/PLUGIN-QUICKSTART.md) · [Copy links into your notes](docs/QUICKSTART.md) · [Release history](#release-history)
+
+## Release history
+
+| Release | Date | What changed |
+| --- | --- | --- |
+| [1.5.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.5.0) | Dec 4, 2026 | Export a collection to a personal Gemini notebook from Zotero or the CLI. Repeat exports reuse the folder’s notebook and skip files already uploaded. |
+| [1.4.1](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.1) | Sep 29, 2026 | Fixed link copying from saved PDF annotations and made missing attachments easier to identify in export results. |
+| [1.4.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.0) | Sep 29, 2026 | Added multi-collection export in Zotero 10. Each selected root collection gets its own folder. |
+
+[All GitHub releases and downloads](https://github.com/sbilmis/zotero-project-manager/releases) · [Full changelog](CHANGELOG.md)
+
+## Upload an exported collection to Gemini Notebook
+
+<details>
+<summary>Set up Google access and upload a collection</summary>
+
+Google’s public preview supports personal Google Accounts, including the free tier. Workspace accounts require a separate enterprise API.
+Sign in to Gemini Notebook once with that account. Choose a Google Cloud project,
+install the Google Cloud CLI, then enable the API and grant the notebook scope.
+[Google quickstart](https://developers.google.com/notebook/docs/quickstart)
+
+```bash
+export GOOGLE_CLOUD_PROJECT="your-project-id"
+gcloud services enable notebook.googleapis.com --project="$GOOGLE_CLOUD_PROJECT"
+gcloud auth application-default login \
+  --scopes="https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook"
+```
+
+In Zotero, open **ZPM → Settings → Gemini Notebook**. Enter the
+Cloud project ID.
+Install ZPM CLI **1.5.0 or newer** on the same computer. To install the exact
+CLI from the GitHub release, run the following (add `--force` after `install`
+to replace an existing pipx installation).
+
+```bash
+pipx install https://github.com/sbilmis/zotero-project-manager/releases/download/v1.5.0/zotero_project_manager-1.5.0-py3-none-any.whl
+zpm notebook-upload --help
+```
+
+If Zotero cannot find `zpm`, enter its absolute path in **ZPM CLI path**.
+Use `command -v zpm` on macOS/Linux or `where.exe zpm` on Windows to find it. The CLI needs access to
+`gcloud` and the local account authorization. If the default Google consent
+flow is blocked, use a Desktop OAuth client for your project and authorize
+with `gcloud auth application-default login --client-id-file=…` and the scopes
+above. [Google authentication guide](https://developers.google.com/notebook/docs/authentication)
+
+Right-click a collection and choose **ZPM → Export → Export to Gemini Notebook**.
+The plugin exports to the usual workspace first and sends eligible attachments
+to an owned notebook with the exact export folder name. ZPM creates it if needed.
+Folders with the same name use the same notebook across computers. If multiple
+owned notebooks have that title, rename the duplicates or use the CLI with an explicit notebook ID. If the upload stops, the local workspace is
+available and you can retry the same menu action. Ordinary local exports only
+write to the workspace.
+
+Preview the attachments in an
+existing ZPM export, then upload to a new notebook or use an existing notebook ID.
+
+```bash
+zpm notebook-upload ~/ResearchProjects/My-AI --dry-run
+# Create or reuse My-AI, as the Zotero menu does.
+zpm notebook-upload ~/ResearchProjects/My-AI
+zpm notebook-upload ~/ResearchProjects/My-AI --create "My AI papers"
+# Use the resource name printed by the first upload to resume or add papers later.
+zpm notebook-upload ~/ResearchProjects/My-AI --notebook notebooks/YOUR_NOTEBOOK_ID
+```
+
+Each eligible attachment becomes one source. ZPM reads active entries in the
+export manifest, including files in subcollections. Generated annotation sidecars,
+bookkeeping, and unrelated files stay local. The dry run lists eligible files
+without signing in. Google accepts PDFs, Markdown, and other supported attachments
+up to 200 MiB each, with 20 upload starts per minute per user. A free notebook
+holds up to 50 sources. [Supported files](https://developers.google.com/notebook/docs/sources)
+· [Account quotas](https://developers.google.com/notebook/docs/rate-limits)
+
+The command prints the destination before uploading and reports each source as
+ready after Google finishes processing it. Run one batch per destination at a time.
+To resume an interrupted batch, use the same `--notebook` resource name.
+ZPM matches source titles by relative filename and content fingerprint. A changed
+file or a renamed source can produce another source. If Google reports a failed
+source, review it in the notebook and remove it before retrying the same file.
+Each use of `--create` requests a fresh notebook.
+
+</details>
+
+## Guides and reference
+
+<details>
+<summary>Zotero menus, export options, and note links</summary>
 
 ## Choose an interface
 
@@ -88,6 +180,10 @@ Actions & Tags nor zotxt, bibliography styles, or an export folder.
 Start with the [quick start](docs/QUICKSTART.md), or see the
 [link reference](docs/LINKS.md) for PDF pages, annotations, and multiple links.
 
+For a paper inside a collection, **ZPM → Copy Link in This
+Collection** offers Org, Markdown, and Zotero URI formats that preserve that
+collection context. Ordinary item and PDF links remain unchanged.
+
 ## Emacs collection picker
 
 From an Org note, run `M-x zpm-insert-paper-link` or `M-x zpm-open-paper` to browse
@@ -118,6 +214,11 @@ TOML config only if you want standard export. zpm never silently switches the pr
 or rewrites the config on load.
 
 See [the Agentic_AI testing guide](docs/TESTING.md) for installation and checks.
+
+</details>
+
+<details>
+<summary>Python CLI installation and commands</summary>
 
 ## Python CLI
 
@@ -160,74 +261,6 @@ zpm export "My-AI" --output ~/ResearchProjects --prune
 
 Only manifest-owned files whose SHA-256 still matches are deleted.
 
-### Upload an exported collection to Gemini Notebook
-
-Google’s public preview supports personal Google Accounts, including the free tier. Workspace accounts require a separate enterprise API.
-Sign in to Gemini Notebook once with that account. Choose a Google Cloud project,
-install the Google Cloud CLI, then enable the API and grant the notebook scope.
-[Google quickstart](https://developers.google.com/notebook/docs/quickstart)
-
-```bash
-export GOOGLE_CLOUD_PROJECT="your-project-id"
-gcloud services enable notebook.googleapis.com --project="$GOOGLE_CLOUD_PROJECT"
-gcloud auth application-default login \
-  --scopes="https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/notebook"
-```
-
-In Zotero, open **ZPM → Settings → Gemini Notebook**. Enter the
-Cloud project ID.
-Install ZPM CLI **1.5.0 or newer** on the same computer. To install the exact
-CLI from the GitHub release, run the following (add `--force` after `install`
-to replace an existing pipx installation).
-
-```bash
-pipx install https://github.com/sbilmis/zotero-project-manager/releases/download/v1.5.0/zotero_project_manager-1.5.0-py3-none-any.whl
-zpm notebook-upload --help
-```
-
-If Zotero cannot find `zpm`, enter its absolute path in **ZPM CLI path**.
-Use `command -v zpm` on macOS/Linux or `where.exe zpm` on Windows to find it. The CLI needs access to
-`gcloud` and the local account authorization. If the default Google consent
-flow is blocked, use a Desktop OAuth client for your project and authorize
-with `gcloud auth application-default login --client-id-file=…` and the scopes
-above. [Google authentication guide](https://developers.google.com/notebook/docs/authentication)
-
-Right-click a collection and choose **ZPM → Export → Export to Gemini Notebook**.
-The plugin exports to the usual workspace first and sends eligible attachments
-to an owned notebook with the exact export folder name. ZPM creates it if needed.
-Folders with the same name use the same notebook across computers. If multiple
-owned notebooks have that title, rename the duplicates or use the CLI with an explicit notebook ID. If the upload stops, the local workspace is
-available and you can retry the same menu action. Ordinary local exports only
-write to the workspace.
-
-Preview the attachments in an
-existing ZPM export, then upload to a new notebook or use an existing notebook ID.
-
-```bash
-zpm notebook-upload ~/ResearchProjects/My-AI --dry-run
-# Create or reuse My-AI, as the Zotero menu does.
-zpm notebook-upload ~/ResearchProjects/My-AI
-zpm notebook-upload ~/ResearchProjects/My-AI --create "My AI papers"
-# Use the resource name printed by the first upload to resume or add papers later.
-zpm notebook-upload ~/ResearchProjects/My-AI --notebook notebooks/YOUR_NOTEBOOK_ID
-```
-
-Each eligible attachment becomes one source. ZPM reads active entries in the
-export manifest, including files in subcollections. Generated annotation sidecars,
-bookkeeping, and unrelated files stay local. The dry run lists eligible files
-without signing in. Google accepts PDFs, Markdown, and other supported attachments
-up to 200 MiB each, with 20 upload starts per minute per user. A free notebook
-holds up to 50 sources. [Supported files](https://developers.google.com/notebook/docs/sources)
-· [Account quotas](https://developers.google.com/notebook/docs/rate-limits)
-
-The command prints the destination before uploading and reports each source as
-ready after Google finishes processing it. Run one batch per destination at a time.
-To resume an interrupted batch, use the same `--notebook` resource name.
-ZPM matches source titles by relative filename and content fingerprint. A changed
-file or a renamed source can produce another source. If Google reports a failed
-source, review it in the notebook and remove it before retrying the same file.
-Each use of `--create` requests a fresh notebook.
-
 ### Reusable projects and diagnostics
 
 Save defaults or a named multi-collection project:
@@ -245,6 +278,11 @@ zpm doctor --output ~/ResearchProjects
 ```
 
 Use `zpm --help` and `zpm export --help` for every command and option.
+
+</details>
+
+<details>
+<summary>Workspace format, annotations, and file safety</summary>
 
 ## Workspace format
 
@@ -328,15 +366,10 @@ workspaces retain those settings to prevent surprising reorganizations.
 
 Keep independent backups of important research data.
 
-## Release history
+</details>
 
-| Release | Date | What changed |
-| --- | --- | --- |
-| [1.5.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.5.0) | Dec 4, 2026 | Export a collection to a personal Gemini notebook from Zotero or the CLI. Repeat exports reuse the folder’s notebook and skip files already uploaded. |
-| [1.4.1](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.1) | Sep 29, 2026 | Fixed link copying from saved PDF annotations and made missing attachments easier to identify in export results. |
-| [1.4.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.0) | Sep 29, 2026 | Added multi-collection export in Zotero 10. Each selected root collection gets its own folder. |
-
-[All GitHub releases and downloads](https://github.com/sbilmis/zotero-project-manager/releases) · [Full changelog](CHANGELOG.md)
+<details>
+<summary>Development and building the plugin</summary>
 
 ## Development
 
@@ -366,8 +399,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [PUBLISHING.md](PUBLISHING.md), the
 [plugin guide](zotero-plugin/README.md), and [CHANGELOG.md](CHANGELOG.md) for focused
 development and release details.
 
-ZPM is released under the [MIT License](LICENSE).
+</details>
 
-For a paper inside a collection, **ZPM → Copy Link in This
-Collection** offers Org, Markdown, and Zotero URI formats that preserve that
-collection context. Ordinary item and PDF links remain unchanged.
+ZPM is released under the [MIT License](LICENSE).
