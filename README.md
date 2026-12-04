@@ -20,6 +20,7 @@ For a local export, all you need is the Zotero plugin.
 
 | Release | Date | What changed |
 | --- | --- | --- |
+| [1.5.1](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.5.1) | Dec 4, 2026 | The Gemini upload popup gives long filenames more space and adjusts its height as they wrap. |
 | [1.5.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.5.0) | Dec 4, 2026 | Export a collection to a personal Gemini notebook from Zotero or the CLI. Repeat exports reuse the folder’s notebook and skip files already uploaded. |
 | [1.4.1](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.1) | Sep 29, 2026 | Fixed link copying from saved PDF annotations and made missing attachments easier to identify in export results. |
 | [1.4.0](https://github.com/sbilmis/zotero-project-manager/releases/tag/v1.4.0) | Sep 29, 2026 | Added multi-collection export in Zotero 10. Each selected root collection gets its own folder. |
@@ -126,7 +127,7 @@ and conservative; the CLI provides explicit administrative controls.
 Follow the [plugin quick start](docs/PLUGIN-QUICKSTART.md) for installation,
 your first export, repeat exports, link copying, and settings.
 
-ZPM **1.5.0** supports Zotero 9 and 10.0.x. Right-click a collection and choose
+ZPM **1.5.1** supports Zotero 9 and 10.0.x. Right-click a collection and choose
 **ZPM → Export → Export to Gemini Notebook** to add eligible attachments to a
 personal notebook named after the export folder. The first upload requires Google
 authorization and the ZPM CLI. [Setup](#upload-an-exported-collection-to-gemini-notebook)
