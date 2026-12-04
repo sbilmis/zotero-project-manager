@@ -1,8 +1,7 @@
 # ZPM plugin quick start
 
 Use **Zotero Project Manager (ZPM)** to export a collection into an ordinary
-folder or copy links into your notes. The plugin runs inside Zotero;
-Python, Homebrew, and Emacs are not required.
+folder or copy links into your notes. Local exports and links run inside Zotero. The optional Gemini upload uses the ZPM CLI and Google authorization.
 
 **Version note:** multi-collection export requires **ZPM 1.4.0** and Zotero 10.
 Zotero 9 supports exporting one collection or subcollection at a time.
@@ -11,7 +10,7 @@ Zotero 9 supports exporting one collection or subcollection at a time.
 
 1. Download the `.xpi` file from the
    [latest release](https://github.com/sbilmis/zotero-project-manager/releases/latest).
-   ZPM **1.4.1** supports Zotero **9 and 10.0.x**.
+   ZPM **1.5.0** supports Zotero **9 and 10.0.x**.
 2. In Zotero, open **Tools → Plugins → gear → Install Plugin From File…** and
    select the downloaded file. You can install over an existing ZPM version.
 3. Restart if prompted. Confirm **Zotero Project Manager (ZPM)** is enabled.
@@ -26,6 +25,7 @@ Zotero 9 supports exporting one collection or subcollection at a time.
    | --- | --- |
    | **Collection** | Copies of the collection's PDFs |
    | **Collection + Annotations** | PDFs plus Zotero annotations and child notes as Markdown |
+   | **Export to Gemini Notebook** | A local export and eligible files uploaded to your personal notebook |
 
 3. Choose a destination folder when prompted. For example, selecting
    `Research/` for a collection named `Reading list` creates
@@ -35,7 +35,10 @@ Zotero 9 supports exporting one collection or subcollection at a time.
    and use the files in your preferred app.
 
 ZPM remembers the destination. Choose a folder outside Zotero's data directory.
-Exports create local files; they do not upload them to another service.
+**Collection** and **Collection + Annotations** are local exports.
+**Export to Gemini Notebook** also uploads eligible
+attachments to a notebook named after the exported folder. The upload window shows the
+current attachment and how many Google has marked ready for that collection. [Configure Google access and the uploader](../README.md#upload-an-exported-collection-to-gemini-notebook).
 The generated summary is **`.zpm/export-summary.md`** inside the collection's
 folder; ZPM does not create a root `README.md`. If `.zpm` is hidden in macOS
 Finder, press **Command-Shift-.** to show it.

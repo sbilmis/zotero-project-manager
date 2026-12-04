@@ -163,7 +163,10 @@ var ZPMLinkMenus = {
             menuType: "menuitem",
             l10nID: annotations ? "zpm-menu-export-annotations" : "zpm-menu-export-pdfs",
             onCommand: (_event, context) => { void plugin.exportSelected(context, annotations); },
-          })),
+          })).concat({
+            menuType: "menuitem", l10nID: "zpm-menu-export-notebook",
+            onCommand: (_event, context) => { void plugin.exportSelected(context, false, true); },
+          }),
         });
         menus.push({ menuType: "separator" }, {
           menuType: "menuitem", l10nID: "zpm-menu-settings",

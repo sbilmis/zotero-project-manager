@@ -2,6 +2,12 @@
 
 All notable changes are documented here. This project follows semantic versioning.
 
+## 1.5.0 — 2026-12-04 (Zotero plugin and Python CLI)
+
+- Add **Export to Gemini Notebook** and `zpm notebook-upload` for personal Google accounts.
+- Create or reuse a notebook named after each exported folder. Show the current attachment and ready count, skip matching sources on repeat exports, and support a local CLI dry run.
+- See the [release notes and setup guide](docs/releases/1.5.0.md) for installation and Google authorization.
+
 ## 1.4.1 — 2026-09-29 (Zotero plugin)
 
 [Release notes and upgrade guide](docs/releases/1.4.1.md).

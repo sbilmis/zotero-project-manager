@@ -63,7 +63,13 @@ jobs:
       - name: Check JavaScript and run plugin tests
         run: node --check zotero-plugin/bootstrap.js && node --check zotero-plugin/native-exporter.js && node --check zotero-plugin/picker.js && node --check zotero-plugin/links.js && node --check zotero-plugin/zpm.js && node --check zotero-plugin/preferences.js && node --test zotero-plugin/tests/*.test.cjs
       - name: Build companion plugin
-        run: python scripts/build_zotero_plugin.py
+        run: |
+          version=$(python -c 'import json; print(json.load(open("zotero-plugin/manifest.json"))["version"])')
+          if [[ "$version" == *pre* ]] && ! jq -e --arg version "$version" 'any(.addons["zpm@zotero-project-manager"].updates[]; .version == $version)' zotero-plugin/updates.json >/dev/null; then
+            python scripts/build_zotero_plugin.py --development
+          else
+            python scripts/build_zotero_plugin.py
+          fi
       - name: Verify XPI contents
         run: unzip -t dist/zpm-zotero-*.xpi
       - name: Install Emacs for Org link and picker checks

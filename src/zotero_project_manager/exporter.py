@@ -37,6 +37,7 @@ from .manifest import (
     ManifestEntry,
     load_manifest,
     load_workspace_manifest,
+    safe_manifest_destination,
     workspace_manifest_path,
     write_manifest,
 )
@@ -302,7 +303,7 @@ class CollectionExporter:
         for identity, prior in original_previous.items():
             if identity in current_identities or identity in consumed:
                 continue
-            destination = self._safe_manifest_destination(workspace, prior.destination_path)
+            destination = safe_manifest_destination(workspace, prior.destination_path)
             if destination is None:
                 removed += 1
                 protected += 1
@@ -472,7 +473,7 @@ class CollectionExporter:
             for old_identity, candidate in orphaned:
                 if old_identity in consumed or candidate.collection_key != collection.key:
                     continue
-                destination = self._safe_manifest_destination(
+                destination = safe_manifest_destination(
                     workspace, candidate.destination_path
                 )
                 if destination is None or not destination.is_file():
@@ -643,7 +644,7 @@ class CollectionExporter:
             prior = previous.get(identity)
             if prior is None:
                 continue
-            destination = self._safe_manifest_destination(workspace, prior.destination_path)
+            destination = safe_manifest_destination(workspace, prior.destination_path)
             collection_directory = (workspace / relative_dir).resolve()
             valid_parent = (
                 destination is not None
@@ -699,19 +700,6 @@ class CollectionExporter:
                 )
                 assignments[identity] = directory / name
         return assignments
-
-    @staticmethod
-    def _safe_manifest_destination(workspace: Path, relative_path: str) -> Path | None:
-        relative = Path(relative_path)
-        if relative.is_absolute() or ".." in relative.parts:
-            return None
-        destination = workspace / relative
-        cursor = destination
-        while cursor != workspace:
-            if cursor.is_symlink():
-                return None
-            cursor = cursor.parent
-        return destination if is_within(destination, workspace) else None
 
     @staticmethod
     def _atomic_copy(source: Path, destination: Path) -> None:

@@ -8,10 +8,11 @@ workspaces. Zotero 9 continues to support single-collection exports.
 **Start here:** [Plugin quick start](../docs/PLUGIN-QUICKSTART.md)
 · [Markdown and Org links](../docs/QUICKSTART.md).
 
-The plugin adds **ZPM → Export** to Zotero's collection context menu and performs
-the complete export inside Zotero. It requires no Python installation, Homebrew,
-pipx, or executable configuration. Folder exports remain entirely in Zotero;
-no external app handoffs, AppleScript, or uploads are performed.
+The plugin adds **ZPM → Export** to Zotero's collection context menu. Standard
+folder exports run inside Zotero. In **ZPM 1.5.0**,
+**Export to Gemini Notebook** also runs the local ZPM CLI to upload the
+exported attachments. Each notebook takes its name from the export folder. Configure the CLI and Google project once
+on each computer. [Notebook setup](../README.md#upload-an-exported-collection-to-gemini-notebook)
 
 The plugin reads collections, metadata, attachments, notes, and annotations through
 Zotero's in-process APIs. It copies files outward to the selected export directory
@@ -57,10 +58,10 @@ The whole selection must contain collections from one library. Empty or mixed
 selections are rejected before choosing a destination. Collection link copying
 and the Emacs picker retain their single-collection behavior.
 
-Use the exported files manually in an app of your choice. The experimental
-Gemini Notebook and DEVONthink actions, link setup, and Notebook-specific export
-format are not included in the stable release. Existing exported folders, saved preferences,
-notebooks, and DT4 records are left untouched. Old notebook links are unused.
+For a cloud upload, choose **Export to Gemini Notebook**. The progress window
+shows the current attachment and the number ready. Re-exporting reuses matching
+sources. Configure the Google project and ZPM CLI on each computer.
+[Gemini setup](../README.md#upload-an-exported-collection-to-gemini-notebook)
 
 See [the Agentic_AI test guide](../docs/TESTING.md) for installation and checks.
 

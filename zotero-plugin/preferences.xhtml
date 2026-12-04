@@ -74,6 +74,17 @@
         </html:p>
     </groupbox>
 
+    <groupbox id="zpm-preferences-notebook">
+        <label><html:h2>Gemini Notebook</html:h2></label>
+        <html:p>Each export folder uploads to a notebook with the same name. ZPM creates the notebook on its first export if needed.</html:p>
+        <html:div class="zpm-preferences-field-grid">
+            <html:label for="zpm-notebook-project">Google Cloud project ID</html:label>
+            <html:input id="zpm-notebook-project" type="text" spellcheck="false"/>
+            <html:label for="zpm-notebook-cli">ZPM CLI path</html:label>
+            <html:input id="zpm-notebook-cli" type="text" placeholder="Search PATH for zpm" spellcheck="false"/>
+        </html:div>
+    </groupbox>
+
     <groupbox id="zpm-preferences-safety">
         <label><html:h2>Read-only guarantee</html:h2></label>
         <html:p class="zpm-preferences-safety-copy">

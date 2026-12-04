@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 from dataclasses import asdict, replace
+from http.client import HTTPException
 from pathlib import Path
+from subprocess import TimeoutExpired
 from typing import Annotated
 
 import typer
@@ -23,6 +25,7 @@ from .diagnostics import run_diagnostics
 from .exporter import CollectionExporter, ExportError
 from .filenames import FILENAME_TEMPLATES, validate_filename_template
 from .models import ExportStats
+from .notebook import NOTEBOOK_NAME, NotebookClient, NotebookError, attachments, upload_workspace
 from .utils import configure_logging
 from .zotero import ZoteroDatabase, ZoteroDatabaseError, default_zotero_data_dir
 
@@ -128,6 +131,55 @@ def _print_stats(stats: list[ExportStats], *, show_changes: bool = False) -> Non
             f"{annotation_summary} "
             f"-> {result.workspace}"
         )
+
+
+@app.command("notebook-upload")
+def notebook_upload(
+    workspace: Annotated[Path, typer.Argument(help="Collection workspace exported by ZPM.")],
+    project: Annotated[
+        str | None, typer.Option("--project", envvar="GOOGLE_CLOUD_PROJECT", help="Google Cloud quota project ID.")
+    ] = None,
+    notebook: Annotated[
+        str | None, typer.Option("--notebook", help="Existing notebook resource name, notebooks/ID.")
+    ] = None,
+    create: Annotated[
+        str | None, typer.Option("--create", help="Create a new notebook with this title.")
+    ] = None,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="List eligible local attachments without contacting Google.")
+    ] = False,
+) -> None:
+    """Upload to a Gemini notebook named after the workspace folder by default."""
+
+    if notebook is not None and not NOTEBOOK_NAME.fullmatch(notebook):
+        raise typer.BadParameter("Use the resource name notebooks/ID.", param_hint="--notebook")
+    if create is not None and (not create.strip() or len(create) > 500):
+        raise typer.BadParameter("Enter a title of 1 to 500 characters.", param_hint="--create")
+    if notebook and create:
+        raise typer.BadParameter("Choose one destination, --notebook or --create.")
+    if not dry_run and not project:
+        raise typer.BadParameter("Provide --project or set GOOGLE_CLOUD_PROJECT.")
+    try:
+        workspace = workspace.expanduser().resolve()
+        files = list(attachments(workspace, typer.echo))
+        typer.echo(f"{len(files)} eligible attachment(s)")
+        if dry_run:
+            for item in files:
+                typer.echo(item.relative)
+            return
+        if not files:
+            return
+        client = NotebookClient(project)
+        if create:
+            notebook = client.create(create)
+        elif notebook is None:
+            notebook = client.for_folder(workspace.name)
+            typer.echo(f"Gemini Notebook: {workspace.name}")
+        typer.echo(f"Destination {notebook}. To resume, use --notebook {notebook}")
+        upload_workspace(workspace, files, client, notebook, typer.echo)
+    except (NotebookError, OSError, HTTPException, TimeoutExpired) as exc:
+        typer.echo(f"Error: {exc}", err=True)
+        raise typer.Exit(code=1) from exc
 
 
 @app.command("list")

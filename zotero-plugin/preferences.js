@@ -32,6 +32,14 @@ var ZPMPreferences = {
       ? savedLayout
       : "separate";
     this.describeLayout();
+    for (const [id, pref] of [
+      ["project", "notebookProject"], ["cli", "notebookCli"],
+    ]) {
+      const field = document.getElementById("zpm-notebook-" + id);
+      const key = "extensions.zpm." + pref;
+      field.value = String(Zotero.Prefs.get(key) || "");
+      field.addEventListener("change", () => Zotero.Prefs.set(key, field.value.trim()));
+    }
 
     this.output.addEventListener("change", () => this.saveOutput());
     this.includeNonPdf.addEventListener("change", () => {
